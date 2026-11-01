@@ -6,7 +6,7 @@
 
 `agent.NewSession(&agent.SessionOptions{...})` needs `ID`, `Client`, `Model`, `History` and `Locker`; `agent.NewLocalSession` fills in an in-memory `History` and a `LocalLocker` when you leave them unset (one replica, tests). A `Session` is safe for concurrent use; runs of the same ID are serialized by the `Locker`, so building a fresh `Session` per HTTP request is fine as long as History and Locker are shared.
 
-A production session, from [agent/example_test.go](https://github.com/govengers/aikido/blob/v1.0.0/agent/example_test.go) (`ExampleNewSession`):
+A production session, from [agent/example_test.go](https://github.com/govengers/aikido/blob/v1.1.0/agent/example_test.go) (`ExampleNewSession`):
 
 ```go
 	history := historymemory.New()   // a Postgres-backed agent.History in production

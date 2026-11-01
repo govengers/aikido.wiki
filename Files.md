@@ -13,7 +13,7 @@ type Storage interface {
 }
 ```
 
-(the interface as declared in [vfs/storage.go](https://github.com/govengers/aikido/blob/v1.0.0/vfs/storage.go), comments left out)
+(the interface as declared in [vfs/storage.go](https://github.com/govengers/aikido/blob/v1.1.0/vfs/storage.go), comments left out)
 
 - `ListFiles` returns every file sorted by path. `vfs.FileMetadata` holds `Path`, `ContentType`, `Size` (bytes) and `UpdatedAt` (zero when unknown).
 - Errors match `vfs.ErrPathInvalid`, `vfs.ErrFileNotFound` (read and delete of a missing file) or `vfs.ErrReadOnly` (a backend or mount that refuses writes). `vfs.ErrFileTooLarge` comes from the tools' `MaximumFileBytes`.
@@ -26,7 +26,7 @@ type Storage interface {
 	// Output: true aikido/vfs: invalid path: parent-directory segment
 ```
 
-(`ExampleValidatePath`, [vfs/example_test.go](https://github.com/govengers/aikido/blob/v1.0.0/vfs/example_test.go))
+(`ExampleValidatePath`, [vfs/example_test.go](https://github.com/govengers/aikido/blob/v1.1.0/vfs/example_test.go))
 
 `vfs.ContentTypeFor(path)` maps the text extensions aikido knows (`.md`, `.txt`, `.json`, `.yaml`, `.html`, `.csv`, ...) to a MIME type and returns `""` otherwise, so each caller picks its fallback.
 
@@ -47,7 +47,7 @@ A multi-tenant backend implements `ScopedStorage`; the handler of every request 
 | `vfs/osfs` | `osfs.New(&osfs.Options{Directory: dir})` | atomic (temp file + rename), parents created, a replaced file keeps its mode (new files 0644) | no | all access through `os.Root`: no path or symlink resolves outside the directory; regular files only, `.git` skipped; the content type comes from the extension (`application/octet-stream` otherwise); `Close` when done |
 | `vfs/embedfs` | `embedfs.New(&embedfs.Options{FileSystem: fsys})` | no (`vfs.ErrReadOnly`, `vfs.ErrPathInvalid` for an invalid path) | case-insensitive substring | any `fs.FS`: `embed.FS`, `fs.Sub`, `fstest.MapFS`, `os.DirFS`; unknown extensions are `application/octet-stream` |
 
-From [vfs/osfs/example_test.go](https://github.com/govengers/aikido/blob/v1.0.0/vfs/osfs/example_test.go):
+From [vfs/osfs/example_test.go](https://github.com/govengers/aikido/blob/v1.1.0/vfs/osfs/example_test.go):
 
 ```go
 	storage, err := osfs.New(&osfs.Options{Directory: directory})
@@ -61,7 +61,7 @@ From [vfs/osfs/example_test.go](https://github.com/govengers/aikido/blob/v1.0.0/
 	if err := storage.WriteFile(ctx, "notes/today.md", []byte("# Today"), "text/markdown"); err != nil {
 ```
 
-From `ExampleNew` in [vfs/embedfs/storage_test.go](https://github.com/govengers/aikido/blob/v1.0.0/vfs/embedfs/storage_test.go):
+From `ExampleNew` in [vfs/embedfs/storage_test.go](https://github.com/govengers/aikido/blob/v1.1.0/vfs/embedfs/storage_test.go):
 
 ```go
 	knowledge := fstest.MapFS{
@@ -70,11 +70,11 @@ From `ExampleNew` in [vfs/embedfs/storage_test.go](https://github.com/govengers/
 	storage, err := embedfs.New(&embedfs.Options{FileSystem: knowledge})
 ```
 
-With `//go:embed knowledge/*.md`, pass `fs.Sub(corpus, "knowledge")` so the model sees `faq.md`, not `knowledge/faq.md` ([examples/chatbot](https://github.com/govengers/aikido/blob/v1.0.0/examples/chatbot/main.go)).
+With `//go:embed knowledge/*.md`, pass `fs.Sub(corpus, "knowledge")` so the model sees `faq.md`, not `knowledge/faq.md` ([examples/chatbot](https://github.com/govengers/aikido/blob/v1.1.0/examples/chatbot/main.go)).
 
 ## Overlay
 
-`vfs/overlay` is a copy-on-write `Storage` over any base: reads fall through to the base, writes and deletes stay in memory until `Commit`. It is the way to let an agent work on real files as a dry run. From [vfs/overlay/example_test.go](https://github.com/govengers/aikido/blob/v1.0.0/vfs/overlay/example_test.go):
+`vfs/overlay` is a copy-on-write `Storage` over any base: reads fall through to the base, writes and deletes stay in memory until `Commit`. It is the way to let an agent work on real files as a dry run. From [vfs/overlay/example_test.go](https://github.com/govengers/aikido/blob/v1.1.0/vfs/overlay/example_test.go):
 
 ```go
 	workspace, err := overlay.New(&overlay.Options{Base: base})
@@ -107,11 +107,11 @@ With `//go:embed knowledge/*.md`, pass `fs.Sub(corpus, "knowledge")` so the mode
 - The overlay is `Searchable` (substring over the merged view, one base read per file it does not hold); the base's own search is not used.
 - A read-only base fails at `Commit`, not at `WriteFile`.
 
-Complete program: [examples/agent-overlay](https://github.com/govengers/aikido/blob/v1.0.0/examples/agent-overlay/main.go) (agent edits a directory, you see the diff and answer y/N). The CLI does the same with `aikido agent --dir` ([CLI](CLI#agent)).
+Complete program: [examples/agent-overlay](https://github.com/govengers/aikido/blob/v1.1.0/examples/agent-overlay/main.go) (agent edits a directory, you see the diff and answer y/N). The CLI does the same with `aikido agent --dir` ([CLI](CLI#agent)).
 
 ## Mount
 
-`vfs/mount` puts several storages into one tree by path prefix. From [vfs/mount/example_test.go](https://github.com/govengers/aikido/blob/v1.0.0/vfs/mount/example_test.go):
+`vfs/mount` puts several storages into one tree by path prefix. From [vfs/mount/example_test.go](https://github.com/govengers/aikido/blob/v1.1.0/vfs/mount/example_test.go):
 
 ```go
 	storage, err := mount.New(&mount.Options{Mounts: []mount.Mount{
@@ -128,7 +128,7 @@ Complete program: [examples/agent-overlay](https://github.com/govengers/aikido/b
 
 ## Writing your own backend
 
-Implement the four methods, call `vfs.ValidatePath` on entry, return errors that match the `vfs` sentinels, keep `ListFiles` sorted, and make it safe for concurrent use. Add `Search`/`SearchSyntax` if your store can search (full-text index, `ILIKE`), `Scope` if it holds tenants. Then run the conformance suite in your tests, as [vfs/memory/storage_test.go](https://github.com/govengers/aikido/blob/v1.0.0/vfs/memory/storage_test.go) does:
+Implement the four methods, call `vfs.ValidatePath` on entry, return errors that match the `vfs` sentinels, keep `ListFiles` sorted, and make it safe for concurrent use. Add `Search`/`SearchSyntax` if your store can search (full-text index, `ILIKE`), `Scope` if it holds tenants. Then run the conformance suite in your tests, as [vfs/memory/storage_test.go](https://github.com/govengers/aikido/blob/v1.1.0/vfs/memory/storage_test.go) does:
 
 ```go
 func TestConformance(t *testing.T) {
