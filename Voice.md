@@ -4,7 +4,7 @@
 
 ## Pipeline
 
-From [voice/example_test.go](https://github.com/govengers/aikido/blob/v1.1.0/voice/example_test.go) (`ExamplePipeline_Run`; a stub model and an echoing speech generator stand in for OpenRouter):
+From [voice/example_test.go](https://github.com/govengers/aikido/blob/v1.2.0/voice/example_test.go) (`ExamplePipeline_Run`; a stub model and an echoing speech generator stand in for OpenRouter):
 
 ```go
 	session, err := agent.NewSession(&agent.SessionOptions{
@@ -81,4 +81,4 @@ Every `Run` ends with one `EventDone`, also once `ctx` is over (`EndReason` `can
 - `WriteTimeout` (default 30 s) caps writing and flushing one line. A client that does not take a line within it counts as gone: the handler stops writing and drains the turn to its end. It needs a `ResponseWriter` that supports `http.ResponseController.SetWriteDeadline` (net/http's does); without one lines are written without a cap. The deadline is cleared after each line, so a turn may wait longer than `WriteTimeout` for its next event (a long tool call) without the stream being reset. A wrapper without `Flush` (logging or gzip middleware without `Unwrap`) still gets every line, unflushed.
 - Input errors answer 4xx with `{"error": "..."}` before any line.
 
-Complete program: [examples/voicebot](https://github.com/govengers/aikido/blob/v1.1.0/examples/voicebot/main.go), a push-to-talk page over an embedded corpus.
+Complete program: [examples/voicebot](https://github.com/govengers/aikido/blob/v1.2.0/examples/voicebot/main.go), a push-to-talk page over an embedded corpus.

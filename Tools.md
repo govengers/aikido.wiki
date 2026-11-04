@@ -4,7 +4,7 @@ A `tools.Registry` holds tool definitions and their handlers; the [agent](Agent)
 
 ## Registry and handlers
 
-From [tools/example_test.go](https://github.com/govengers/aikido/blob/v1.1.0/tools/example_test.go) (`ExampleRegistry`):
+From [tools/example_test.go](https://github.com/govengers/aikido/blob/v1.2.0/tools/example_test.go) (`ExampleRegistry`):
 
 ```go
 	registry := tools.NewRegistry()

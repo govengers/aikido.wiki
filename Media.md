@@ -1,6 +1,6 @@
 # Media
 
-Beyond chat, model abilities are optional interfaces on the client: `llm.ImageGenerator`, `llm.SpeechGenerator`, `llm.VideoGenerator`, `llm.Decider`. Code that holds an `llm.Client` type-asserts; `*openrouter.Client` and `*llmtest.StubClient` implement all four, `*codex.Client` none. Transcription runs on any client whose provider accepts audio input. Every snippet below is from [llm/example_test.go](https://github.com/govengers/aikido/blob/v1.1.0/llm/example_test.go), where a `StubClient` stands in for OpenRouter.
+Beyond chat, model abilities are optional interfaces on the client: `llm.ImageGenerator`, `llm.SpeechGenerator`, `llm.VideoGenerator`, `llm.Decider`. Code that holds an `llm.Client` type-asserts; `*openrouter.Client` and `*llmtest.StubClient` implement all four, `*codex.Client` none. Transcription runs on any client whose provider accepts audio input. Every snippet below is from [llm/example_test.go](https://github.com/govengers/aikido/blob/v1.2.0/llm/example_test.go), where a `StubClient` stands in for OpenRouter.
 
 ## Images
 
@@ -40,7 +40,7 @@ From `ExampleRequest_imageOutput`:
 
 - `ImageRequest`: `AspectRatio` (`1:1`, `3:2`, `16:9`, ...; OpenAI images models refuse `4:5`), `ImageSize` (`1K`, `2K`, `4K`), or `Size` as explicit `"WIDTHxHEIGHT"` (both sides divisible by 16, long edge at most 3840 on OpenAI) instead of the two; `Quality` `auto` to `max` (about 16x the cost of `auto` on OpenAI); `References` are input images as `data:` or `https` URLs.
 - `ImagePart.Data` holds inline bytes (decoded from a `data:` URI), `URL` a remote link. Agent runs surface images as `EventImage`, and `Drain` puts them on the assistant message.
-- Complete program: [examples/image-generation](https://github.com/govengers/aikido/blob/v1.1.0/examples/image-generation/main.go); the [CLI](CLI#image) picks the path and frame for you.
+- Complete program: [examples/image-generation](https://github.com/govengers/aikido/blob/v1.2.0/examples/image-generation/main.go); the [CLI](CLI#image) picks the path and frame for you.
 
 ## Video
 

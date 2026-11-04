@@ -22,6 +22,7 @@ Constructors with settings are `New(options *Options) (*X, error)` or `NewX(opti
 | `llm/openrouter` | OpenRouter: chat, images, speech, video, decisions, model catalogue, provider routing, `APIError` | [Models](Models#openrouter) |
 | `llm/codex` | the Codex backend of a ChatGPT subscription, device-code login, `TokenSource` | [Models](Models#codex-chatgpt-subscription) |
 | `llm/llmtest` | `StubClient`, a scripted client for tests | [Testing](Testing) |
+| `llm/prometheusadapter`, `llm/oteladapter`, `llm/wideeventadapter` | metrics, traces and wide-event fields of the model calls, through `llm.NewObservedClient` | [Observability](Observability) |
 | `retry` | `Do`, `Policy`, `AfterError` | [Errors-and-Retry](Errors-and-Retry) |
 | `tools` | `Registry`, `Handler`, `Environment`, schema helpers | [Tools](Tools) |
 | `tools/shell` | a virtual bash over a `vfs.Storage`: `New`, `Run`, `Register`, `Builtins`, `External` for allowed host programs | [Shell](Shell) |
@@ -38,14 +39,14 @@ Constructors with settings are `New(options *Options) (*X, error)` or `NewX(opti
 
 ## Which package for which need
 
-- One answer from a model: `llm/openrouter` + `llm.Collect`. Example: [examples/chat-oneshot](https://github.com/govengers/aikido/blob/v1.1.0/examples/chat-oneshot/main.go).
-- An agent that writes notes or documents in your application: `agent` + `vfs/memory` (tests) or your own `vfs.Storage` (production). Example: [examples/agent-vfs](https://github.com/govengers/aikido/blob/v1.1.0/examples/agent-vfs/main.go).
-- A chatbot over a fixed corpus: `vfs/embedfs` + `RegisterVFSTools` with `ReadOnly: true`. Example: [examples/chatbot](https://github.com/govengers/aikido/blob/v1.1.0/examples/chatbot/main.go).
-- An agent on a real directory, reviewed before writing: `vfs/osfs` under `vfs/overlay`. Example: [examples/agent-overlay](https://github.com/govengers/aikido/blob/v1.1.0/examples/agent-overlay/main.go).
+- One answer from a model: `llm/openrouter` + `llm.Collect`. Example: [examples/chat-oneshot](https://github.com/govengers/aikido/blob/v1.2.0/examples/chat-oneshot/main.go).
+- An agent that writes notes or documents in your application: `agent` + `vfs/memory` (tests) or your own `vfs.Storage` (production). Example: [examples/agent-vfs](https://github.com/govengers/aikido/blob/v1.2.0/examples/agent-vfs/main.go).
+- A chatbot over a fixed corpus: `vfs/embedfs` + `RegisterVFSTools` with `ReadOnly: true`. Example: [examples/chatbot](https://github.com/govengers/aikido/blob/v1.2.0/examples/chatbot/main.go).
+- An agent on a real directory, reviewed before writing: `vfs/osfs` under `vfs/overlay`. Example: [examples/agent-overlay](https://github.com/govengers/aikido/blob/v1.2.0/examples/agent-overlay/main.go).
 - Reference documents next to a writable workspace: `vfs/mount` with `ReadOnly` mounts.
-- Images, video, speech, transcription, decision models: [Media](Media). Example: [examples/image-generation](https://github.com/govengers/aikido/blob/v1.1.0/examples/image-generation/main.go).
+- Images, video, speech, transcription, decision models: [Media](Media). Example: [examples/image-generation](https://github.com/govengers/aikido/blob/v1.2.0/examples/image-generation/main.go).
 - An agent that works with shell commands (grep, sed, find, xargs, loops) on its files, or runs a few allowed host programs: `tools/shell` ([Shell](Shell)).
-- Voice in and out of an agent turn over HTTP: `voice`. Example: [examples/voicebot](https://github.com/govengers/aikido/blob/v1.1.0/examples/voicebot/main.go).
+- Voice in and out of an agent turn over HTTP: `voice`. Example: [examples/voicebot](https://github.com/govengers/aikido/blob/v1.2.0/examples/voicebot/main.go).
 - A ChatGPT subscription instead of an API key: `llm/codex` (no tools).
 - More than one replica: your own `agent.History` (database) and `agent.Locker` (Redis or advisory locks), checked with `historytest`.
 - Tests without network: `llm/llmtest.StubClient` ([Testing](Testing)).
@@ -69,10 +70,11 @@ Constructors with settings are `New(options *Options) (*X, error)` or `NewX(opti
 - [Models](Models): requests, responses, streaming, OpenRouter (routing, catalogue, `APIError`), Codex.
 - [Media](Media): images, video, speech, transcription and vocabulary, decision models.
 - [Voice](Voice): `voice.Pipeline`, events, usage, the NDJSON handler.
+- [Observability](Observability): `llm.NewObservedClient`, `llm.Observer`, Prometheus metrics, OpenTelemetry spans, wide-event fields.
 - [Errors-and-Retry](Errors-and-Retry): sentinels, `APIError`, retry semantics per call path, `retry.Do`.
 - [Testing](Testing): `StubClient`, conformance suites, testing an agent offline.
 - [CLI](CLI): every command and flag.
 - [Security](Security): guarantees and known limits.
 - [Gotchas](Gotchas): the rules that are easy to get wrong.
 
-Reference: [README](https://github.com/govengers/aikido/blob/v1.1.0/README.md) (overview), [decisions](https://github.com/govengers/aikido/blob/v1.1.0/docs/DECISIONS.md) (ADRs), [migration](https://github.com/govengers/aikido/blob/v1.1.0/docs/migration.md) (from `github.com/mxcd/aikido` v0.x), [pkg.go.dev](https://pkg.go.dev/github.com/govengers/aikido).
+Reference: [README](https://github.com/govengers/aikido/blob/v1.2.0/README.md) (overview), [decisions](https://github.com/govengers/aikido/blob/v1.2.0/docs/DECISIONS.md) (ADRs), [migration](https://github.com/govengers/aikido/blob/v1.2.0/docs/migration.md) (from `github.com/mxcd/aikido` v0.x), [pkg.go.dev](https://pkg.go.dev/github.com/govengers/aikido).

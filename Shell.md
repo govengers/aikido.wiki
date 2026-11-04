@@ -1,12 +1,12 @@
 # Shell
 
-`tools/shell` is a virtual bash for agents. The model writes ordinary shell (pipes, `&&`, loops, variables, `$(...)`, here-docs, redirects, globs) and gets bash's output and exit status back, but every file the script touches is a file of a [`vfs.Storage`](Files), and every command is a Go implementation. Overlays, dry runs, mounts and read-only stores keep working; nothing reaches the host unless you register it. Parsing and execution: the interpreter of [mvdan.cc/sh](https://github.com/mvdan/sh) v3 with all of its file and exec handlers routed to the Storage. Decision and benchmark: ADR-041 in [DECISIONS](https://github.com/govengers/aikido/blob/v1.1.0/docs/DECISIONS.md).
+`tools/shell` is a virtual bash for agents. The model writes ordinary shell (pipes, `&&`, loops, variables, `$(...)`, here-docs, redirects, globs) and gets bash's output and exit status back, but every file the script touches is a file of a [`vfs.Storage`](Files), and every command is a Go implementation. Overlays, dry runs, mounts and read-only stores keep working; nothing reaches the host unless you register it. Parsing and execution: the interpreter of [mvdan.cc/sh](https://github.com/mvdan/sh) v3 with all of its file and exec handlers routed to the Storage. Decision and benchmark: ADR-041 in [DECISIONS](https://github.com/govengers/aikido/blob/v1.2.0/docs/DECISIONS.md).
 
 It fits two kinds of hosts: a coding agent over a directory (`grep -rl old | xargs sed -i`, `find ... | wc -l` loops over an overlay of `vfs/osfs`) and an in-memory worker that keeps notes and journals in a Storage and runs a few allowed host programs (git, kubectl) next to Go-native tools.
 
 ## Use
 
-From [tools/shell/example_test.go](https://github.com/govengers/aikido/blob/v1.1.0/tools/shell/example_test.go) (`ExampleShell_Run`):
+From [tools/shell/example_test.go](https://github.com/govengers/aikido/blob/v1.2.0/tools/shell/example_test.go) (`ExampleShell_Run`):
 
 ```go
 	bash, err := shell.New(&shell.Options{Storage: storage})
