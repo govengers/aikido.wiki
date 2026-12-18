@@ -19,7 +19,7 @@ or `tx.ExecContext(ctx, postgresadapter.MigrationV1)` from a goose Go migration.
 
 ## Wiring
 
-From [postgresadapter/example_test.go](https://github.com/govengers/aikido/blob/v1.3.0/postgresadapter/example_test.go): `NewHistory(&HistoryOptions{Pool: pool})`, `NewLocker(&LockerOptions{ConnConfig: pool.Config().ConnConfig})`, `NewLedger(&LedgerOptions{Pool: pool})`, then the History and Locker into every `agent.NewSession` and the Ledger into `budget.New`. Share the three across the process.
+From [postgresadapter/example_test.go](https://github.com/govengers/aikido/blob/v1.3.1/postgresadapter/example_test.go): `NewHistory(&HistoryOptions{Pool: pool})`, `NewLocker(&LockerOptions{ConnConfig: pool.Config().ConnConfig})`, `NewLedger(&LedgerOptions{Pool: pool})`, then the History and Locker into every `agent.NewSession` and the Ledger into `budget.New`. Share the three across the process.
 
 ## History
 

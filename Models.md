@@ -20,7 +20,7 @@
 
 ## Response, Collect and streaming
 
-`llm.Response` holds `Text` (without reasoning), `ToolCalls`, `Images`, `Usage` (nil when the provider reported none) and `FinishReason`. `llm.Collect(ctx, client, request)` drains a stream into one; after an `EventError` it reads on until the channel closes, so the usage of the failed (and billed) call is kept, and returns the first error. On a cancelled `ctx` it returns what it gathered with the error. From [llm/example_test.go](https://github.com/govengers/aikido/blob/v1.3.0/llm/example_test.go) (`ExampleCollect`):
+`llm.Response` holds `Text` (without reasoning), `ToolCalls`, `Images`, `Usage` (nil when the provider reported none) and `FinishReason`. `llm.Collect(ctx, client, request)` drains a stream into one; after an `EventError` it reads on until the channel closes, so the usage of the failed (and billed) call is kept, and returns the first error. On a cancelled `ctx` it returns what it gathered with the error. From [llm/example_test.go](https://github.com/govengers/aikido/blob/v1.3.1/llm/example_test.go) (`ExampleCollect`):
 
 ```go
 	response, err := llm.Collect(context.Background(), client, llm.Request{
@@ -35,7 +35,7 @@
 	fmt.Println(response.FinishReason, response.Usage.CompletionTokens)
 ```
 
-The stream contract: an error before the first byte (authentication, invalid request, exhausted retries) is returned by `Stream` directly, later failures arrive as `EventError`; an OpenRouter stream that stops before both `[DONE]` and a finish reason was cut off and is an `EventError` with `llm.ErrServerError`. A finish reason `error` without an error envelope is `llm.ErrServerError` too, on `Stream` and on `Complete` (which returns the partial response and its usage with it). A stream `data:` payload that is not valid JSON ends the stream with `EventError` (`llm.ErrInvalidResponse`) and drops its pending tool calls; a trailing usage block still arrives. `EventEnd` is always last, then the client closes the channel; it closes early when `ctx` ends. Read until it closes or cancel `ctx`, otherwise the producer goroutine blocks. From [llm/openrouter/example_test.go](https://github.com/govengers/aikido/blob/v1.3.0/llm/openrouter/example_test.go) (`ExampleClient_Stream`):
+The stream contract: an error before the first byte (authentication, invalid request, exhausted retries) is returned by `Stream` directly, later failures arrive as `EventError`; an OpenRouter stream that stops before both `[DONE]` and a finish reason was cut off and is an `EventError` with `llm.ErrServerError`. A finish reason `error` without an error envelope is `llm.ErrServerError` too, on `Stream` and on `Complete` (which returns the partial response and its usage with it). A stream `data:` payload that is not valid JSON ends the stream with `EventError` (`llm.ErrInvalidResponse`) and drops its pending tool calls; a trailing usage block still arrives. `EventEnd` is always last, then the client closes the channel; it closes early when `ctx` ends. Read until it closes or cancel `ctx`, otherwise the producer goroutine blocks. From [llm/openrouter/example_test.go](https://github.com/govengers/aikido/blob/v1.3.1/llm/openrouter/example_test.go) (`ExampleClient_Stream`):
 
 ```go
 	// Drain until the channel closes; EventEnd is always the last event.
@@ -133,7 +133,7 @@ Login:
 3. `codex.NewTokenSource(&codex.TokenSourceOptions{Tokens: tokens, OnRefresh: save})` keeps the login valid; `OnRefresh` receives every rotated login and must persist it, aikido writes tokens nowhere.
 4. `codex.NewClient(&codex.Options{Tokens: source, Originator: "my-app"})`.
 
-From [llm/codex/example_test.go](https://github.com/govengers/aikido/blob/v1.3.0/llm/codex/example_test.go) (`ExampleNewClient`, a test server stands in for the backend):
+From [llm/codex/example_test.go](https://github.com/govengers/aikido/blob/v1.3.1/llm/codex/example_test.go) (`ExampleNewClient`, a test server stands in for the backend):
 
 ```go
 	// The login comes from StartDeviceLogin + PollDeviceLogin or ParseLogin.

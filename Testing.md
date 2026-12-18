@@ -4,7 +4,7 @@ Everything in aikido can be tested without network or API key: a scripted model 
 
 ## llmtest.StubClient
 
-`llmtest.NewStubClient(turns...)` is an `llm.Client` that plays one `llmtest.TurnScript` per `Stream` or `Complete` call and records every request. From [llm/llmtest/example_test.go](https://github.com/govengers/aikido/blob/v1.3.0/llm/llmtest/example_test.go):
+`llmtest.NewStubClient(turns...)` is an `llm.Client` that plays one `llmtest.TurnScript` per `Stream` or `Complete` call and records every request. From [llm/llmtest/example_test.go](https://github.com/govengers/aikido/blob/v1.3.1/llm/llmtest/example_test.go):
 
 ```go
 	stub := llmtest.NewStubClient(
@@ -26,7 +26,7 @@ Everything in aikido can be tested without network or API key: a scripted model 
 
 ## Testing an agent offline
 
-Script the model's turns, register your real tools over `vfs/memory`, run the session and assert on events, the store and History. From [agent/example_test.go](https://github.com/govengers/aikido/blob/v1.3.0/agent/example_test.go) (`ExampleSession_RunWithMessages`):
+Script the model's turns, register your real tools over `vfs/memory`, run the session and assert on events, the store and History. From [agent/example_test.go](https://github.com/govengers/aikido/blob/v1.3.1/agent/example_test.go) (`ExampleSession_RunWithMessages`):
 
 ```go
 	client := llmtest.NewStubClient(
@@ -51,7 +51,7 @@ Useful assertions: the tool calls and their results (`ToolResult.OK` and `Conten
 Your own backends run the shared suites in their tests:
 
 - `vfstest.RunConformance(t, func() vfs.Storage { ... })` for a `vfs.Storage`; the search sub-tests run when the store is `Searchable` ([Files](Files#writing-your-own-backend)).
-- `historytest.RunConformance(t, func() agent.History { ... })` for an `agent.History`, as [agent/history/memory/history_test.go](https://github.com/govengers/aikido/blob/v1.3.0/agent/history/memory/history_test.go) does:
+- `historytest.RunConformance(t, func() agent.History { ... })` for an `agent.History`, as [agent/history/memory/history_test.go](https://github.com/govengers/aikido/blob/v1.3.1/agent/history/memory/history_test.go) does:
 
 ```go
 	historytest.RunConformance(t, func() agent.History { return memory.New() })
@@ -66,11 +66,11 @@ The [postgresadapter](Postgres#tests) module runs all three on one embedded Post
 
 ## OpenRouter without network
 
-`openrouter.Options.BaseURL` points the client at an `httptest.Server`; the examples in [llm/openrouter/example_test.go](https://github.com/govengers/aikido/blob/v1.3.0/llm/openrouter/example_test.go) show the minimal SSE and JSON answers. The CLI takes the same root from `OPENROUTER_BASE_URL`.
+`openrouter.Options.BaseURL` points the client at an `httptest.Server`; the examples in [llm/openrouter/example_test.go](https://github.com/govengers/aikido/blob/v1.3.1/llm/openrouter/example_test.go) show the minimal SSE and JSON answers. The CLI takes the same root from `OPENROUTER_BASE_URL`.
 
 ## This repository
 
 - `just test`: unit tests with `-race` and the 80 % coverage gate.
-- `just test-e2e`: [test/e2e](https://github.com/govengers/aikido/blob/v1.3.0/test/e2e) runs the built `aikido` binary and the public library API against a fake OpenRouter that speaks the real wire format (build tag `e2e`); skipped when suite and inputs equal a green run.
+- `just test-e2e`: [test/e2e](https://github.com/govengers/aikido/blob/v1.3.1/test/e2e) runs the built `aikido` binary and the public library API against a fake OpenRouter that speaks the real wire format (build tag `e2e`); skipped when suite and inputs equal a green run.
 - `just smoke`: the `smoke`-tagged tests against the live API; needs `OPENROUTER_API_KEY` and spends money.
 - Every package's `example_test.go` holds runnable examples; the snippets in this wiki are taken from them.

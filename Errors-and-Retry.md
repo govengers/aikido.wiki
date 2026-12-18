@@ -38,7 +38,7 @@ Agent runs do not return errors: they end with `EventError` plus an `EndReason` 
 | `llm.CompleteWithRetry` | a fresh `Complete` per attempt, same default predicate | |
 | `agent.Session` | nothing beyond the client's own attempts; a failed model call ends the run and leaves History as it was, so the caller can run again | |
 
-`llm.DefaultStreamingRetryPolicy()` (5 attempts, 2 s base, 30 s cap, 20 % jitter, transient errors only) suits flaky image previews. From [llm/example_test.go](https://github.com/govengers/aikido/blob/v1.3.0/llm/example_test.go) (`ExampleCompleteWithRetry`):
+`llm.DefaultStreamingRetryPolicy()` (5 attempts, 2 s base, 30 s cap, 20 % jitter, transient errors only) suits flaky image previews. From [llm/example_test.go](https://github.com/govengers/aikido/blob/v1.3.1/llm/example_test.go) (`ExampleCompleteWithRetry`):
 
 ```go
 	policy := retry.Policy{MaximumAttempts: 3, BaseDelay: time.Millisecond}
@@ -50,7 +50,7 @@ Agent runs do not return errors: they end with `EventError` plus an `EndReason` 
 
 ## retry.Do
 
-`retry.Do(ctx, policy, func(attempt int) error)` calls the operation until it succeeds, `ShouldRetry` refuses, or `MaximumAttempts` is reached, and returns the last error unchanged. From [retry/example_test.go](https://github.com/govengers/aikido/blob/v1.3.0/retry/example_test.go) (`ExampleDo`):
+`retry.Do(ctx, policy, func(attempt int) error)` calls the operation until it succeeds, `ShouldRetry` refuses, or `MaximumAttempts` is reached, and returns the last error unchanged. From [retry/example_test.go](https://github.com/govengers/aikido/blob/v1.3.1/retry/example_test.go) (`ExampleDo`):
 
 ```go
 	policy := retry.DefaultPolicy()

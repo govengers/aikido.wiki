@@ -4,7 +4,7 @@
 
 ## Wiring
 
-From [llm/budget/example_test.go](https://github.com/govengers/aikido/blob/v1.3.0/llm/budget/example_test.go):
+From [llm/budget/example_test.go](https://github.com/govengers/aikido/blob/v1.3.1/llm/budget/example_test.go):
 
 ```go
 	limits := func(ctx context.Context) ([]budget.Limit, error) {
