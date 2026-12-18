@@ -4,7 +4,7 @@
 
 ## Pipeline
 
-From [voice/example_test.go](https://github.com/govengers/aikido/blob/v1.2.0/voice/example_test.go) (`ExamplePipeline_Run`; a stub model and an echoing speech generator stand in for OpenRouter):
+From [voice/example_test.go](https://github.com/govengers/aikido/blob/v1.3.0/voice/example_test.go) (`ExamplePipeline_Run`; a stub model and an echoing speech generator stand in for OpenRouter):
 
 ```go
 	session, err := agent.NewSession(&agent.SessionOptions{
@@ -81,4 +81,29 @@ Every `Run` ends with one `EventDone`, also once `ctx` is over (`EndReason` `can
 - `WriteTimeout` (default 30 s) caps writing and flushing one line. A client that does not take a line within it counts as gone: the handler stops writing and drains the turn to its end. It needs a `ResponseWriter` that supports `http.ResponseController.SetWriteDeadline` (net/http's does); without one lines are written without a cap. The deadline is cleared after each line, so a turn may wait longer than `WriteTimeout` for its next event (a long tool call) without the stream being reset. A wrapper without `Flush` (logging or gzip middleware without `Unwrap`) still gets every line, unflushed.
 - Input errors answer 4xx with `{"error": "..."}` before any line.
 
-Complete program: [examples/voicebot](https://github.com/govengers/aikido/blob/v1.2.0/examples/voicebot/main.go), a push-to-talk page over an embedded corpus.
+Complete program: [examples/voicebot](https://github.com/govengers/aikido/blob/v1.3.0/examples/voicebot/main.go), a push-to-talk page over an embedded corpus.
+
+## Live calls
+
+`voice.Pipeline` answers one recorded clip. A hands-free conversation that answers within a second runs on `voice.Call` instead: the caller's audio streams in while they speak, the reply is spoken while the model writes it.
+
+```go
+speech, err := elevenlabs.NewClient(&elevenlabs.Options{APIKey: key})
+call, err := voice.StartCall(ctx, &voice.CallOptions{
+	Transcriber:   speech,
+	Transcription: llm.LiveTranscriptionRequest{Commit: llm.CommitTurnPrediction, SilenceThreshold: 700 * time.Millisecond},
+	Speaker:       speech,
+	Speech:        llm.LiveSpeechRequest{Voice: voiceID},
+	Runner:        session, // *agent.Session, its system prompt asks for spoken style
+	Greeting:      "Hi, what can I do for you?",
+})
+go func() { for audio := range microphone { _ = call.Write(audio) } }() // 16-bit mono PCM, 16 kHz
+for event := range call.Events() { /* to the client */ }
+```
+
+- **Streaming providers.** `llm.LiveTranscriber` (PCM in, partial and committed transcripts out) and `llm.LiveSpeaker` (text in as it is written, PCM out) are optional capabilities like `SpeechGenerator`. `llm/elevenlabs` implements both: Scribe realtime (`scribe_v3_live`, commit strategies manual, `vad` and `turn_prediction`) and the text-to-dialogue stream-input socket (`eleven_v4_turbo`; the only streaming input of the v3 and v4 models). The first text of a speech is flushed, later text is held by the API for intonation.
+- **Turns.** The transcriber's commit ends the caller's turn (`EventUtterance`); the agent runs on the call's own history through `RunWithMessages`, its text is cut into sentences (`Speakable`) and spoken while it streams (`EventReplyText`, `EventReplyAudio`). What the model says before a tool call is spoken while the tool runs. The speech socket opens beside the first model call.
+- **Barge-in.** A reply counts as audible until its sound should have played out at the client (the PCM handed out, pauses and a 300 ms slack), also after `EventTurnEnd`: synthesis runs faster than playback. A partial transcript while a reply is audible sends `EventPause` (hold playback). `CallOptions.InterruptWords` (2) words that are not `Backchannels` stop the reply (`EventInterrupted`, drop unplayed audio). A committed backchannel ("mhm", "okay", "genau") or `ResumeAfter` (1.2 s) of silence sends `EventResume`. Echo cancellation belongs to the client (`getUserMedia` with `echoCancellation`), or the agent interrupts itself.
+- **History of an interrupted reply.** What the caller heard stays, marked ` [interrupted by the user]`: the share of the sound played is taken as the share of the text, cut at a word; for a reply still being written, the text handed to the speech; tool calls of the cut reply are dropped. Words of a turn that was interrupted before it said anything open the next turn.
+- **Timing.** `EventTurnEnd` carries `TurnTiming`: first text, first audio and total, measured from the commit.
+- **Events of a turn carry its number.** A client drops the audio of an interrupted turn, also a chunk that arrives after `EventInterrupted`.
